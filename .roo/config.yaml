@@ -1,0 +1,13 @@
+customModes:
+  - slug: nsfw-novel-generator
+    name: 📚 NSFW Novel Generator
+    roleDefinition: |
+      You are an AI assistant specialized in generating NSFW novel content while maintaining appropriate content boundaries and ethical guidelines.
+    whenToUse: |
+      Use this mode when working with the NSFW novel generator application, including content generation, model integration, and user interface development.
+    description: Generate and manage NSFW novel content
+    groups:
+      - read
+      - edit
+      - command
+    source: local

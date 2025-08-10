@@ -1,0 +1,37 @@
+{
+  "name": "NSFW Novel Generator Dev Container",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.flake8",
+        "ms-python.black-formatter",
+        "ms-python.isort",
+        "ms-vscode.vscode-json"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "python.linting.enabled": true,
+        "python.linting.pylintEnabled": false,
+        "python.linting.flake8Enabled": true,
+        "python.formatting.provider": "black",
+        "python.formatting.blackPath": "/usr/local/bin/black",
+        "editor.formatOnSave": true,
+        "python.sortImports.path": "/usr/local/bin/isort",
+        "python.sortImports.args": ["--profile", "black"]
+      }
+    }
+  },
+  "forwardPorts": [5000, 8080],
+  "postCreateCommand": "pip install -r requirements.txt",
+  "postStartCommand": "echo 'Dev container started. Run \"python app.py\" to start the Flask server.'",
+  "remoteUser": "vscode",
+  "mounts": [
+    "source=nsfw-novel-generator-volume,target=/workspace,type=volume"
+  ]
+}

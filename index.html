@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novel NSFW Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e6e6e6;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: rgba(30, 30, 46, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, #ff6b6b, #ffa502);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .settings-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffa502;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .settings-btn:hover {
+            background: rgba(255, 165, 2, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        /* Left Sidebar */
+        .sidebar {
+            width: 400px;
+            min-width: 350px;
+            max-width: 500px;
+            background: rgba(30, 30, 46, 0.7);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 90px 20px 20px;
+            overflow-y: auto;
+            resize: horizontal;
+        }
+        
+        .sidebar-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-section {
+            background: rgba(20, 20, 35, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #ffa502;
+            font-size: 14px;
+        }
+        
+        textarea, input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(20, 20, 35, 0.7);
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        textarea:focus, input:focus, select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .slider {
+            flex: 1;
+        }
+        
+        .slider-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+            color: #ffa502;
+            font-size: 14px;
+        }
+        
+        .generate-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ffa502);
+            color: white;
+            border: none;
+            padding: 16px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            margin-top: auto;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .generate-btn:disabled {
+            background: linear-gradient(45deg, #555, #777);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            padding: 90px 20px 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .output-container {
+            flex: 1;
+            background: rgba(30, 30, 46, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+        
+        .output-header h2 {
+            color: #ffa502;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+        
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffa502;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(255, 165, 2, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        .story-display {
+            flex: 1;
+            background: rgba(20, 20, 35, 0.7);
+            border-radius: 10px;
+            padding: 25px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 16px;
+            min-height: 0;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            flex-shrink: 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #ff6b6b;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .status {
+            font-style: italic;
+            color: #ffa502;
+            margin-top: 15px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        /* Settings Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal {
+            background: rgba(30, 30, 46, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .modal-header h3 {
+            color: #ffa502;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: #e6e6e6;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ff6b6b;
+        }
+        
+        .modal-section {
+            margin-bottom: 25px;
+        }
+        
+        .modal-section h4 {
+            color: #ffa502;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .save-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ffa502);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .save-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: 50vh;
+                resize: none;
+                padding: 90px 15px 15px;
+            }
+            
+            .main-content {
+                padding: 15px;
+                height: 50vh;
+            }
+            
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .modal {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header {
+                padding: 0 15px;
+            }
+            
+            .header-controls {
+                gap: 10px;
+            }
+            
+            .settings-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            
+            .sidebar {
+                padding: 90px 10px 10px;
+            }
+            
+            .main-content {
+                padding: 10px;
+            }
+            
+            .form-section {
+                padding: 15px;
+            }
+            
+            .output-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>Novel NSFW Generator</h1>
+        <div class="header-controls">
+            <button id="settings-btn" class="settings-btn">⚙️ Settings</button>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-content">
+                <!-- Story Input Section -->
+                <div class="form-section">
+                    <div class="form-group">
+                        <label for="prompt">Story Prompt</label>
+                        <textarea id="prompt" placeholder="Enter your story idea or scenario...">A passionate encounter between two characters in a moonlit garden</textarea>
+                    </div>
+                </div>
+                
+                <!-- Generation Settings -->
+                <div class="form-section">
+                    <div class="form-group">
+                        <label for="platform">Platform Type</label>
+                        <select id="platform">
+                            <option value="reddit">Reddit Post</option>
+                            <option value="twitter">Twitter Thread</option>
+                            <option value="blog">Web Blog Post</option>
+                            <option value="instagram">Instagram Caption</option>
+                            <option value="linkedin">LinkedIn Article</option>
+                            <option value="facebook">Facebook Post</option>
+                            <option value="general">General Content</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="length">Content Length</label>
+                        <select id="length">
+                            <option value="short">Short (100-300 words)</option>
+                            <option value="medium" selected>Medium (300-600 words)</option>
+                            <option value="long">Long (600+ words)</option>
+                            <option value="maximum">Maximum Model Output</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="writing-style">Writing Style (Optional)</label>
+                        <textarea id="writing-style" placeholder="Describe your preferred writing style... e.g., 'Write in a poetic, descriptive style with rich imagery' or 'Use a modern, conversational tone with dialogue'"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="temperature">Creativity Level: <span id="temp-value" class="slider-value">0.7</span></label>
+                        <div class="slider-container">
+                            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7" class="slider">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Generate Button -->
+                <button id="generate-btn" class="generate-btn">Generate Story</button>
+            </div>
+        </div>
+        
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <div class="output-container">
+                <div class="output-header">
+                    <h2>Generated Content</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button id="copy-btn" class="copy-btn">📋 Copy Text</button>
+                        <button id="export-btn" class="copy-btn">🚀 Export to Post</button>
+                    </div>
+                </div>
+                
+                <div id="story-display" class="story-display">
+                    Your generated story will appear here...
+                    
+                    Click the "Generate Story" button in the sidebar to create your first story. The AI will craft a unique narrative based on your prompt and settings.
+                </div>
+                
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>Generating your story... This may take a moment</p>
+                </div>
+                
+                <div id="status" class="status"></div>
+                
+                <!-- Continue/Adjust Options (hidden by default) -->
+                <div id="continue-options" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button id="continue-btn" class="copy-btn" style="background: rgba(46, 204, 113, 0.2); border-color: rgba(46, 204, 113, 0.5);">
+                            ↻ Continue Story
+                        </button>
+                        <button id="adjust-btn" class="copy-btn" style="background: rgba(52, 152, 219, 0.2); border-color: rgba(52, 152, 219, 0.5);">
+                            ⚙️ Adjust Settings
+                        </button>
+                        <button id="new-prompt-btn" class="copy-btn" style="background: rgba(155, 89, 182, 0.2); border-color: rgba(155, 89, 182, 0.5);">
+                            ✨ New Prompt
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Affiliate Offers Modal -->
+    <div id="affiliate-modal" class="modal-overlay">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>Affiliate Offers</h3>
+                <button id="close-affiliate-modal" class="close-btn">&times;</button>
+            </div>
+            
+            <div class="modal-section">
+                <h4>Match Affiliate Offers to Your Content</h4>
+                <div class="form-group">
+                    <label for="affiliate-keywords">Keywords for Affiliate Matching</label>
+                    <input type="text" id="affiliate-keywords" placeholder="e.g., romance, adventure, mystery">
+                    <small style="color: #888; font-size: 12px; margin-top: 5px; display: block;">
+                        Enter keywords related to your content to find relevant affiliate offers
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="affiliate-category">Content Category</label>
+                    <select id="affiliate-category">
+                        <option value="general">General</option>
+                        <option value="romance">Romance</option>
+                        <option value="fantasy">Fantasy</option>
+                        <option value="sci-fi">Sci-Fi</option>
+                        <option value="contemporary">Contemporary</option>
+                        <option value="historical">Historical</option>
+                    </select>
+                </div>
+                
+                <button id="find-affiliates" class="save-btn" style="margin-bottom: 20px;">Find Affiliate Offers</button>
+                
+                <div id="affiliate-results" style="display: none;">
+                    <h4>Recommended Affiliate Offers</h4>
+                    <div id="affiliate-offers-list" style="max-height: 300px; overflow-y: auto;">
+                        <!-- Affiliate offers will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Settings</h3>
+                <button id="close-modal" class="close-btn">&times;</button>
+            </div>
+            
+            <div class="modal-section">
+                <h4>AI Model Configuration</h4>
+                <div class="form-group">
+                    <label for="ai-provider">AI Provider</label>
+                    <select id="ai-provider">
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="custom">Custom API</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="model-input">Model Name</label>
+                    <input type="text" id="model-input" placeholder="Enter model name (e.g., llama3-8b-8192, gpt-4, claude-3-sonnet)">
+                    <small style="color: #888; font-size: 12px; margin-top: 5px; display: block;">
+                        Examples:<br>
+                        • OpenRouter: cognitivecomputations/dolphin-mistral-24b-venice-edition:free<br>
+                        • Groq: llama3-8b-8192, mixtral-8x7b-32768<br>
+                        • OpenAI: gpt-4o, gpt-3.5-turbo<br>
+                        • Anthropic: claude-3-sonnet-20240229
+                    </small>
+                </div>
+            </div>
+            
+            <div class="modal-section">
+                <h4>API Configuration</h4>
+                <div class="form-group">
+                    <label for="api-key">API Key</label>
+                    <input type="password" id="api-key" placeholder="Enter your API key">
+                </div>
+                
+                <div class="form-group" id="custom-url-group" style="display: none;">
+                    <label for="custom-api-url">Custom API URL</label>
+                    <input type="url" id="custom-api-url" placeholder="https://api.groq.com/openai/v1/chat/completions">
+                    <small style="color: #888; font-size: 12px; margin-top: 5px; display: block;">
+                        Examples: Groq: https://api.groq.com/openai/v1/chat/completions<br>
+                        OpenAI Compatible: https://api.example.com/v1/chat/completions
+                    </small>
+                </div>
+            </div>
+            
+            <div class="modal-section">
+                <h4>Preferences</h4>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="remember-settings" checked> Remember my settings
+                    </label>
+                </div>
+            </div>
+            
+            <button id="save-settings" class="save-btn">Save Settings</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const generateBtn = document.getElementById('generate-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const exportBtn = document.getElementById('export-btn');
+            const promptInput = document.getElementById('prompt');
+            const platformSelect = document.getElementById('platform');
+            const lengthSelect = document.getElementById('length');
+            const writingStyleInput = document.getElementById('writing-style');
+            const temperatureSlider = document.getElementById('temperature');
+            const tempValue = document.getElementById('temp-value');
+            const storyDisplay = document.getElementById('story-display');
+            const loadingDiv = document.getElementById('loading');
+            const statusDiv = document.getElementById('status');
+            
+            // Settings Modal Elements
+            const settingsBtn = document.getElementById('settings-btn');
+            const settingsModal = document.getElementById('settings-modal');
+            const closeModal = document.getElementById('close-modal');
+            const aiProvider = document.getElementById('ai-provider');
+            const modelInput = document.getElementById('model-input');
+            const apiKey = document.getElementById('api-key');
+            const customApiUrl = document.getElementById('custom-api-url');
+            const customUrlGroup = document.getElementById('custom-url-group');
+            const saveSettings = document.getElementById('save-settings');
+            
+            // Load saved settings
+            loadSettings();
+            
+            // Update temperature display
+            temperatureSlider.addEventListener('input', function() {
+                tempValue.textContent = this.value;
+            });
+            
+            // Settings modal functionality
+            settingsBtn.addEventListener('click', function() {
+                settingsModal.style.display = 'flex';
+                loadCurrentSettings();
+            });
+            
+            closeModal.addEventListener('click', function() {
+                settingsModal.style.display = 'none';
+            });
+            
+            settingsModal.addEventListener('click', function(e) {
+                if (e.target === settingsModal) {
+                    settingsModal.style.display = 'none';
+                }
+            });
+            
+            // AI Provider change handler
+            aiProvider.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    customUrlGroup.style.display = 'block';
+                } else {
+                    customUrlGroup.style.display = 'none';
+                }
+            });
+            
+            // Save settings
+            saveSettings.addEventListener('click', async function() {
+                const modelName = modelInput.value.trim();
+                
+                // Validate model name
+                if (!modelName) {
+                    alert('Please enter a model name');
+                    modelInput.focus();
+                    return;
+                }
+                
+                const rememberSettings = document.getElementById('remember-settings').checked;
+                const settings = {
+                    aiProvider: aiProvider.value,
+                    model: modelName,
+                    apiKey: apiKey.value,
+                    customApiUrl: customApiUrl.value,
+                    remember: rememberSettings
+                };
+                
+                try {
+                    // Save to localStorage if remember is checked
+                    if (rememberSettings) {
+                        localStorage.setItem('nsfwGeneratorSettings', JSON.stringify(settings));
+                    } else {
+                        localStorage.removeItem('nsfwGeneratorSettings');
+                    }
+                    
+                    // Send to backend
+                    const response = await fetch('/api/settings', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(settings)
+                    });
+                    
+                    if (response.ok) {
+                        settingsModal.style.display = 'none';
+                        statusDiv.textContent = 'Settings saved successfully!';
+                        setTimeout(() => {
+                            statusDiv.textContent = '';
+                        }, 3000);
+                    } else {
+                        throw new Error('Failed to save settings to server');
+                    }
+                } catch (error) {
+                    console.error('Error saving settings:', error);
+                    statusDiv.textContent = 'Error saving settings. Please try again.';
+                    setTimeout(() => {
+                        statusDiv.textContent = '';
+                    }, 3000);
+                }
+            });
+            
+            // Load settings from localStorage
+            function loadSettings() {
+                const saved = localStorage.getItem('nsfwGeneratorSettings');
+                if (saved) {
+                    const settings = JSON.parse(saved);
+                    aiProvider.value = settings.aiProvider || 'openrouter';
+                    apiKey.value = settings.apiKey || '';
+                    customApiUrl.value = settings.customApiUrl || '';
+                    modelInput.value = settings.model || 'cognitivecomputations/dolphin-mistral-24b-venice-edition:free';
+                    document.getElementById('remember-settings').checked = settings.remember !== false; // default to true
+                    
+                    if (settings.aiProvider === 'custom') {
+                        customUrlGroup.style.display = 'block';
+                    }
+                }
+            }
+            
+            // Load current settings from backend
+            async function loadCurrentSettings() {
+                try {
+                    const response = await fetch('/api/settings');
+                    if (response.ok) {
+                        const settings = await response.json();
+                        aiProvider.value = settings.aiProvider || 'openrouter';
+                        modelInput.value = settings.model || 'cognitivecomputations/dolphin-mistral-24b-venice-edition:free';
+                        
+                        if (settings.aiProvider === 'custom') {
+                            customUrlGroup.style.display = 'block';
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading current settings:', error);
+                }
+            }
+            
+            
+            // Copy to clipboard
+            copyBtn.addEventListener('click', function() {
+                const text = storyDisplay.innerText;
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = '✅ Copied!';
+                    setTimeout(() => {
+                        copyBtn.textContent = originalText;
+                    }, 2000);
+                });
+            });
+            
+            // Export to post functionality
+            exportBtn.addEventListener('click', async function() {
+                const content = storyDisplay.innerText;
+                const platform = platformSelect.value;
+                const prompt = promptInput.value.trim();
+                
+                if (!content || content === 'Your generated story will appear here...' || content.includes('Click the "Generate Story" button')) {
+                    alert('Please generate content first before exporting');
+                    return;
+                }
+                
+                // Create formatted content based on platform
+                let formattedContent = formatContentForPlatform(content, platform);
+                
+                // Export to Google Sheets/CSV
+                await exportToGoogleSheets(prompt, formattedContent, platform, content);
+                
+                // Copy to clipboard
+                navigator.clipboard.writeText(formattedContent).then(() => {
+                    const originalText = exportBtn.textContent;
+                    exportBtn.textContent = '✅ Exported!';
+                    setTimeout(() => {
+                        exportBtn.textContent = originalText;
+                    }, 2000);
+                    
+                    // Show platform-specific instructions
+                    showExportInstructions(platform);
+                    
+                    // Suggest affiliate offers
+                    setTimeout(() => {
+                        statusDiv.innerHTML = 'Export completed! <a href="#" id="affiliate-suggestion" style="color: #4CAF50; text-decoration: underline;">Find affiliate offers</a> that match your content.';
+                        
+                        // Add click handler for affiliate suggestion
+                        document.getElementById('affiliate-suggestion')?.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            openAffiliateModal();
+                        });
+                    }, 3000);
+                });
+            });
+            
+            // Export to Google Sheets functionality
+            async function exportToGoogleSheets(prompt, formattedContent, platform, originalContent) {
+                try {
+                    // Create CSV data
+                    const csvData = [
+                        ['Prompt', 'Platform', 'Formatted Content', 'Original Content', 'Timestamp'],
+                        [
+                            `"${prompt.replace(/"/g, '""')}"`,
+                            platform,
+                            `"${formattedContent.replace(/"/g, '""')}"`,
+                            `"${originalContent.replace(/"/g, '""')}"`,
+                            new Date().toISOString()
+                        ]
+                    ].map(row => row.join(',')).join('\n');
+                    
+                    // Create blob and download
+                    const blob = new Blob([csvData], { type: 'text/csv' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `nsfw-content-${platform}-${Date.now()}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    
+                    // Also create Google Sheets link (simplified version)
+                    statusDiv.textContent = 'Content exported! Check your downloads folder for CSV file. For Google Sheets integration, import this CSV file.';
+                    setTimeout(() => {
+                        statusDiv.textContent = '';
+                    }, 5000);
+                } catch (error) {
+                    console.error('Error exporting to Google Sheets:', error);
+                    statusDiv.textContent = 'Export completed (clipboard only). Enable Google Sheets integration for full functionality.';
+                    setTimeout(() => {
+                        statusDiv.textContent = '';
+                    }, 5000);
+                }
+            }
+            
+            // Format content for specific platforms
+            function formatContentForPlatform(content, platform) {
+                switch(platform) {
+                    case 'reddit':
+                        return `**Generated Content**\n\n${content}\n\n---\n*Generated using AI*`;
+                    case 'twitter':
+                        // Split into thread if too long
+                        const maxTweetLength = 280;
+                        if (content.length <= maxTweetLength) {
+                            return content;
+                        } else {
+                            const sentences = content.split('. ');
+                            let threads = [];
+                            let currentThread = '';
+                            let threadNum = 1;
+                            
+                            for (let sentence of sentences) {
+                                if ((currentThread + sentence + '. ').length > maxTweetLength - 10) {
+                                    threads.push(`${threadNum}/${Math.ceil(sentences.length/3)} ${currentThread.trim()}`);
+                                    currentThread = sentence + '. ';
+                                    threadNum++;
+                                } else {
+                                    currentThread += sentence + '. ';
+                                }
+                            }
+                            if (currentThread.trim()) {
+                                threads.push(`${threadNum}/${threadNum} ${currentThread.trim()}`);
+                            }
+                            return threads.join('\n\n---NEXT TWEET---\n\n');
+                        }
+                    case 'blog':
+                        return `# Generated Content\n\n${content}\n\n*This content was generated using AI technology.*`;
+                    case 'instagram':
+                        return `${content}\n\n#AI #GeneratedContent #Creative`;
+                    case 'linkedin':
+                        return `${content}\n\n#ProfessionalContent #AI #Innovation`;
+                    case 'facebook':
+                        return `${content}\n\n🤖 Generated with AI`;
+                    default:
+                        return content;
+                }
+            }
+            
+            // Show platform-specific export instructions
+            function showExportInstructions(platform) {
+                const instructions = {
+                    reddit: 'Content copied! Paste it into your Reddit post editor.',
+                    twitter: 'Content copied! If it\'s a thread, post each section marked with "---NEXT TWEET---" as separate tweets.',
+                    blog: 'Content copied with markdown formatting! Paste it into your blog editor.',
+                    instagram: 'Content copied with hashtags! Paste it into your Instagram post.',
+                    linkedin: 'Content copied! Paste it into your LinkedIn article or post.',
+                    facebook: 'Content copied! Paste it into your Facebook post.',
+                    general: 'Content copied! Ready to use anywhere.'
+                };
+                
+                statusDiv.textContent = instructions[platform] || instructions.general;
+                setTimeout(() => {
+                    statusDiv.textContent = '';
+                }, 5000);
+            }
+            
+            // Generate story
+            generateBtn.addEventListener('click', async function() {
+                const prompt = promptInput.value.trim();
+                if (!prompt) {
+                    alert('Please enter a story prompt');
+                    return;
+                }
+                
+                // Show loading state
+                generateBtn.disabled = true;
+                loadingDiv.style.display = 'block';
+                storyDisplay.textContent = '';
+                statusDiv.textContent = 'Preparing request...';
+                
+                try {
+                    // Get current settings
+                    const saved = localStorage.getItem('nsfwGeneratorSettings');
+                    let settings = {};
+                    if (saved) {
+                        settings = JSON.parse(saved);
+                    }
+                    
+                    // Call the Flask API endpoint
+                    statusDiv.textContent = 'Sending request to server...';
+                    
+                    const requestBody = {
+                        prompt: prompt,
+                        platform: platformSelect.value,
+                        length: lengthSelect.value,
+                        writingStyle: writingStyleInput.value.trim(),
+                        temperature: parseFloat(temperatureSlider.value)
+                    };
+                    
+                    // Include settings if available
+                    if (Object.keys(settings).length > 0) {
+                        requestBody.settings = settings;
+                    }
+                    
+                    const response = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requestBody)
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({}));
+                        throw new Error(errorData.message || `Server responded with status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    storyDisplay.textContent = data.story;
+                    statusDiv.textContent = 'Story generated successfully!';
+                    
+                    // Auto-clear status after 5 seconds
+                    setTimeout(() => {
+                        if (statusDiv.textContent === 'Story generated successfully!') {
+                            statusDiv.textContent = '';
+                        }
+                    }, 5000);
+                    
+                    // Show continue options
+                    showContinueOptions();
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    storyDisplay.textContent = `Error generating story: ${error.message}. Please try again.`;
+                    statusDiv.textContent = 'Generation failed';
+                } finally {
+                    loadingDiv.style.display = 'none';
+                    generateBtn.disabled = false;
+                }
+            });
+            
+            // Continue story functionality
+            document.getElementById('continue-btn').addEventListener('click', async function() {
+                const currentContent = storyDisplay.textContent;
+                if (!currentContent || currentContent === 'Your generated story will appear here...') {
+                    alert('Please generate content first');
+                    return;
+                }
+                
+                // Show loading state
+                generateBtn.disabled = true;
+                loadingDiv.style.display = 'block';
+                statusDiv.textContent = 'Continuing story...';
+                
+                try {
+                    // Get current settings
+                    const saved = localStorage.getItem('nsfwGeneratorSettings');
+                    let settings = {};
+                    if (saved) {
+                        settings = JSON.parse(saved);
+                    }
+                    
+                    // Call the Flask API endpoint with continue flag
+                    const requestBody = {
+                        prompt: promptInput.value.trim(),
+                        platform: platformSelect.value,
+                        length: lengthSelect.value,
+                        writingStyle: writingStyleInput.value.trim(),
+                        temperature: parseFloat(temperatureSlider.value),
+                        continueFrom: currentContent
+                    };
+                    
+                    // Include settings if available
+                    if (Object.keys(settings).length > 0) {
+                        requestBody.settings = settings;
+                    }
+                    
+                    const response = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requestBody)
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({}));
+                        throw new Error(errorData.message || `Server responded with status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    storyDisplay.textContent = currentContent + '\n\n' + data.story;
+                    statusDiv.textContent = 'Story continued successfully!';
+                    
+                    // Auto-clear status after 5 seconds
+                    setTimeout(() => {
+                        if (statusDiv.textContent === 'Story continued successfully!') {
+                            statusDiv.textContent = '';
+                        }
+                    }, 5000);
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    statusDiv.textContent = 'Continuation failed';
+                } finally {
+                    loadingDiv.style.display = 'none';
+                    generateBtn.disabled = false;
+                }
+            });
+            
+            // Adjust settings functionality
+            document.getElementById('adjust-btn').addEventListener('click', function() {
+                settingsBtn.click(); // Open settings modal
+            });
+            
+            // New prompt functionality
+            document.getElementById('new-prompt-btn').addEventListener('click', function() {
+                storyDisplay.textContent = 'Your generated story will appear here...\n\nClick the "Generate Story" button in the sidebar to create your first story. The AI will craft a unique narrative based on your prompt and settings.';
+                document.getElementById('continue-options').style.display = 'none';
+                promptInput.focus();
+            });
+            
+            // Show continue options after successful generation
+            function showContinueOptions() {
+                document.getElementById('continue-options').style.display = 'block';
+            }
+            
+            // Modify the generate story success handler to show continue options
+            // (This would be added to the existing generateBtn event listener)
+            // Affiliate Modal Elements
+            const affiliateModal = document.getElementById('affiliate-modal');
+            const closeAffiliateModal = document.getElementById('close-affiliate-modal');
+            const findAffiliatesBtn = document.getElementById('find-affiliates');
+            const affiliateOffersList = document.getElementById('affiliate-offers-list');
+            const affiliateResults = document.getElementById('affiliate-results');
+            
+            // Open affiliate modal when clicking on a special export option
+            // For now, we'll add a button to open it
+            function openAffiliateModal() {
+                affiliateModal.style.display = 'flex';
+            }
+            
+            closeAffiliateModal.addEventListener('click', function() {
+                affiliateModal.style.display = 'none';
+            });
+            
+            affiliateModal.addEventListener('click', function(e) {
+                if (e.target === affiliateModal) {
+                    affiliateModal.style.display = 'none';
+                }
+            });
+            
+            // Find affiliate offers
+            findAffiliatesBtn.addEventListener('click', function() {
+                const keywords = document.getElementById('affiliate-keywords').value;
+                const category = document.getElementById('affiliate-category').value;
+                
+                // Mock affiliate offers based on content
+                const affiliateOffers = getMockAffiliateOffers(keywords, category);
+                
+                // Display offers
+                displayAffiliateOffers(affiliateOffers);
+                affiliateResults.style.display = 'block';
+            });
+            
+            // Mock affiliate offers data
+            function getMockAffiliateOffers(keywords, category) {
+                const offers = {
+                    romance: [
+                        {
+                            id: 1,
+                            title: "Romance Novel Bundle",
+                            description: "Bestselling romance novels perfect for your readers",
+                            commission: "8%",
+                            link: "https://example.com/romance-bundle"
+                        },
+                        {
+                            id: 2,
+                            title: "Romantic Getaway Packages",
+                            description: "Discounted vacation packages for couples",
+                            commission: "12%",
+                            link: "https://example.com/romantic-getaways"
+                        }
+                    ],
+                    fantasy: [
+                        {
+                            id: 3,
+                            title: "Fantasy Book Collection",
+                            description: "Epic fantasy series for adventure lovers",
+                            commission: "10%",
+                            link: "https://example.com/fantasy-collection"
+                        },
+                        {
+                            id: 4,
+                            title: "Gaming Accessories",
+                            description: "Premium gaming gear for fantasy enthusiasts",
+                            commission: "15%",
+                            link: "https://example.com/gaming-gear"
+                        }
+                    ],
+                    general: [
+                        {
+                            id: 5,
+                            title: "Creative Writing Course",
+                            description: "Learn to craft compelling stories",
+                            commission: "20%",
+                            link: "https://example.com/writing-course"
+                        },
+                        {
+                            id: 6,
+                            title: "Subscription Service",
+                            description: "Monthly content creation tools",
+                            commission: "25%",
+                            link: "https://example.com/subscriptions"
+                        }
+                    ]
+                };
+                
+                // Return offers based on category or general if not found
+                return offers[category] || offers.general;
+            }
+            
+            // Display affiliate offers
+            function displayAffiliateOffers(offers) {
+                if (offers.length === 0) {
+                    affiliateOffersList.innerHTML = '<p>No affiliate offers found for your content.</p>';
+                    return;
+                }
+                
+                const offersHtml = offers.map(offer => `
+                    <div style="background: rgba(20, 20, 35, 0.7); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+                        <h5 style="color: #ffa502; margin: 0 0 10px 0;">${offer.title}</h5>
+                        <p style="margin: 0 0 10px 0; font-size: 14px;">${offer.description}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: bold; color: #4CAF50;">Commission: ${offer.commission}</span>
+                            <a href="${offer.link}" target="_blank" style="background: linear-gradient(45deg, #ff6b6b, #ffa502); color: white; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-size: 12px;">Get Offer</a>
+                        </div>
+                    </div>
+                `).join('');
+                
+                affiliateOffersList.innerHTML = offersHtml;
+            }
+            
+            // Add affiliate matching to export functionality
+            function exportWithAffiliateMatching(prompt, formattedContent, platform, originalContent) {
+                // This would integrate with actual affiliate networks in a real implementation
+                statusDiv.textContent = 'Export completed! Consider checking affiliate offers that match your content.';
+                setTimeout(() => {
+                    statusDiv.textContent = '';
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+</html>
