@@ -1,104 +1,138 @@
 # NSFW Novel Generator
 
-A web application for generating NSFW stories using AI language models via OpenRouter API.
+A web-based application for generating adult-content stories with integrated affiliate marketing capabilities.
+
+## Overview
+
+The NSFW Novel Generator is a Flask-based web application that allows users to generate adult-content stories using large language models (via OpenRouter API). It includes a comprehensive affiliate marketing system for monetizing content through targeted product recommendations.
 
 ## Features
 
-- Web-based UI for generating NSFW stories
-- Support for different genres (Romance, Fantasy, Sci-Fi, Contemporary, Historical)
-- Adjustable story length and creativity settings
-- Flask backend API for story generation
-- Integration with OpenRouter API for cloud-based model access
-- Roo-enabled development workflow for enhanced productivity
+- **AI-Powered Content Generation**: Generate adult-oriented stories using advanced language models
+- **Platform-Specific Formatting**: Output tailored for different platforms (Reddit, Twitter, blogs, etc.)
+- **Affiliate Marketing System**: Monetize content with targeted affiliate offers
+  - Content-matching algorithm for relevant product recommendations
+  - Customizable affiliate widgets
+  - Tracking system for impressions, clicks, and conversions
+  - Reporting and analytics
+  - User segmentation for targeted offers
+  - A/B testing framework for optimization
+  - Compliance management for proper disclosures
 
-## Prerequisites
+## Technology Stack
 
-- Python 3.7 or higher
-- Node.js (for web UI, if needed)
-- Roo CLI extension for enhanced development experience
+- **Frontend**: HTML, CSS, JavaScript
+- **Backend**: Python, Flask
+- **Database**: Supabase (PostgreSQL)
+- **AI Integration**: OpenRouter API
+- **Containerization**: Docker, Kubernetes
 
 ## Getting Started
 
+### Prerequisites
+
+- Python 3.9+
+- Docker (optional, for containerized deployment)
+- OpenRouter API key
+- Supabase account (or PostgreSQL database)
+
 ### Installation
 
-1. Clone the repository
-2. Create a virtual environment: `python3 -m venv venv`
-3. Activate the virtual environment: `source venv/bin/activate` (Linux/Mac) or `venv\Scripts\activate` (Windows)
-4. Install dependencies: `pip install -r requirements.txt`
-5. Copy the example environment file: `cp .env.example .env`
-6. Edit `.env` and add your OpenRouter API key:
-   ```ini
-   OPENROUTER_API_KEY=your-api-key-here
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/yourusername/nsfw-novel-generator.git
+   cd nsfw-novel-generator
    ```
 
-### Running the Application
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-#### Option 1: Quick Start (Recommended)
+3. Set up environment variables:
+   ```bash
+   cp .env.example .env
+   # Edit .env with your API keys and configuration
+   ```
+
+4. Run the application:
+   ```bash
+   ./run.sh
+   ```
+
+5. Access the application at http://localhost:5000
+
+### Docker Deployment
+
+1. Build the Docker image:
+   ```bash
+   docker build -t nsfw-novel-generator .
+   ```
+
+2. Run the container:
+   ```bash
+   docker run -p 5000:5000 --env-file .env nsfw-novel-generator
+   ```
+
+## Documentation
+
+Comprehensive documentation is available in the [docs](./docs) directory:
+
+- [Documentation Index](./docs/index.md) - Start here for a complete overview
+- [Project Overview](./docs/01-getting-started/01-project-overview.md) - Introduction to the project
+- [System Architecture](./docs/02-architecture/01-system-architecture.md) - Technical architecture
+- [API Reference](./docs/03-api-reference/02-endpoints-reference.md) - API endpoints
+- [Database Schema](./docs/04-database/01-database-schema.md) - Database structure
+- [Affiliate Marketing System](./docs/05-implementation/02-affiliate-marketing-system.md) - Affiliate system details
+- [Containerization](./docs/06-deployment/01-containerization.md) - Deployment instructions
+- [User Manual](./docs/07-user-guides/01-user-manual.md) - End-user documentation
+- [Project Roadmap](./docs/09-roadmap/01-project-roadmap.md) - Future development plans
+
+## Development
+
+### Local Development
+
+1. Set up a virtual environment:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+2. Install development dependencies:
+   ```bash
+   pip install -r requirements-dev.txt
+   ```
+
+3. Run the development server:
+   ```bash
+   FLASK_ENV=development flask run
+   ```
+
+### Testing
+
+Run the test suite:
 ```bash
-./run.sh
-```
-This script will automatically:
-- Create a virtual environment if needed
-- Install dependencies
-- Create .env from template
-- Start the application
-
-#### Option 2: Manual Setup
-1. Activate the virtual environment: `source venv/bin/activate`
-2. Start the Flask application: `python app.py`
-3. Open your browser to `http://localhost:5000`
-
-## Development with Roo
-
-This project includes Roo integration for enhanced development workflow:
-
-### Custom Mode
-
-The project includes a custom Roo mode for NSFW novel generation development:
-- Located in `.roo/config.yaml`
-- Provides specialized assistance for content generation and model integration
-- Maintains appropriate content boundaries and ethical guidelines
-
-### Using Roo Commands
-
-When using Roo with this project, you can:
-1. Access specialized commands for content generation
-2. Get context-aware assistance for model integration
-3. Maintain consistent development practices
-
-## Generating Stories
-
-You can generate stories by sending a POST request to the `/api/generate` endpoint with the following JSON body:
-
-```json
-{
-  "prompt": "Your story prompt here",
-  "genre": "romance",
-  "length": "medium",
-  "temperature": 0.7
-}
+pytest
 ```
 
-## Notes on Model Selection
+## Contributing
 
-This application uses the `cognitivecomputations/dolphin-mistral-24b-venice-edition:free` model via OpenRouter API. Other models available on OpenRouter can be used by changing the `model_name` parameter in the `model_integration.py` file.
-
-## API Configuration
-
-The following environment variables must be set:
-
-- `OPENROUTER_API_KEY`: Your OpenRouter API key (required for production)
-- `USE_MOCK`: Set to "True" to use mock responses (optional, for testing)
-
-## Rate Limits and Quotas
-
-The free tier of OpenRouter has the following limits:
-- 100 free requests per day
-- 10 requests per minute
-- 2048 max tokens per request
-
-For higher limits, consider upgrading your OpenRouter plan.
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature-name`
+3. Commit your changes: `git commit -am 'Add some feature'`
+4. Push to the branch: `git push origin feature/your-feature-name`
+5. Submit a pull request
 
 ## License
 
-This project is for educational purposes only. Users are responsible for ensuring compliance with all applicable laws and regulations regarding AI-generated content.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Acknowledgements
+
+- OpenRouter API for providing access to language models
+- Supabase for database services
+- All contributors and maintainers
+
+## Disclaimer
+
+This application is intended for adult audiences only. Users are responsible for ensuring that generated content complies with applicable laws and platform policies.
